@@ -140,6 +140,3 @@ A push to `main` now rebuilds and redeploys the app, followed by a health check.
 
 ## 11. Workflow Diagram
 ![Workflow diagram](docs/screenshots/workflow.png)
-
-## Acknowledgement
-Project idea based on [prashantgohel321/DevOps-Project-Two-Tier-Flask-App](https://github.com/prashantgohel321/DevOps-Project-Two-Tier-Flask-App).
