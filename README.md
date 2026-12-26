@@ -13,6 +13,7 @@ and redeployed on AWS EC2 by Jenkins whenever new code is pushed to GitHub.
 - [Run locally](#run-locally)
 - [Deploy on AWS EC2](#deploy-on-aws-ec2)
 - [Jenkins pipeline](#jenkins-pipeline)
+- [Screenshots](#screenshots)
 - [Rollback](#rollback)
 - [Problems I solved](#problems-i-solved)
 - [Limitations and next steps](#limitations-and-next-steps)
@@ -83,8 +84,6 @@ Open http://localhost:5000. On macOS, AirPlay Receiver may use port 5000; add `A
 4. Add 2 GB of swap.
 5. Clone the repository, create `.env` and run `docker compose up -d --build`.
 
-![EC2 instance running](docs/screenshots/ec2.png)
-
 ## Jenkins pipeline
 1. Install OpenJDK 21 and Jenkins (LTS).
 2. Give Jenkins access to Docker: `sudo usermod -aG docker jenkins`, then restart it.
@@ -94,9 +93,19 @@ Open http://localhost:5000. On macOS, AirPlay Receiver may use port 5000; add `A
 4. Create a **Pipeline script from SCM** job using this repository, branch `main`, script `Jenkinsfile`.
 5. Run **Build Now** once. After that Jenkins checks GitHub about every 5 minutes.
 
-![Successful Jenkins build](docs/screenshots/jenkins-build.png)
-![Health check passing](docs/screenshots/health-check.png)
-![Admin page with test data](docs/screenshots/admin.png)
+## Screenshots
+
+### Jenkins builds
+![Jenkins builds](docs/screenshots/jenkins-build.png)
+
+### Health check
+![Health check](docs/screenshots/health-check.png)
+
+### Admin page (test data)
+![Admin page (test data)](docs/screenshots/admin.png)
+
+### EC2 instance
+![EC2 instance](docs/screenshots/ec2.png)
 
 ## Rollback
 Revert the bad commit and push. Jenkins redeploys the earlier code.
