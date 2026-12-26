@@ -108,6 +108,9 @@ ADMIN_PASSWORD=<admin-password>
 1. In Jenkins, select **New Item**, then **Pipeline**.
 2. Choose **Pipeline script from SCM** and **Git**.
 3. Enter the repository URL, select `github-token`, set the branch to `main` and the script path to `Jenkinsfile`.
+
+![Jenkins pipeline configuration](docs/screenshots/jenkins-config.png)
+
 4. Click **Build Now** once. Jenkins then checks GitHub about every 5 minutes.
 
 ![Jenkins dashboard](docs/screenshots/jenkins-dashboard.png)
@@ -133,21 +136,10 @@ The app is then available at `http://<ec2-public-ip>:5000`.
 A push to `main` now rebuilds and redeploys the app, followed by a health check. Next steps are HTTPS with Nginx, a `pytest` stage, database backups and a separate Jenkins server.
 
 ## 10. Infrastructure Diagram
-```mermaid
-flowchart LR
-    user([User]) -->|:5000| web
-    subgraph ec2[AWS EC2]
-        jenkins[Jenkins :8080] --> web[Flask + Gunicorn]
-        web --> db[(MySQL)]
-    end
-    github[GitHub] --> jenkins
-```
+![Infrastructure diagram](docs/screenshots/infrastructure.png)
 
 ## 11. Workflow Diagram
-```mermaid
-flowchart LR
-    A[git push] --> B[Jenkins detects change] --> C[Checkout] --> D[Build and deploy] --> E[Health check]
-```
+![Workflow diagram](docs/screenshots/workflow.png)
 
 ## Acknowledgement
 Project idea based on [prashantgohel321/DevOps-Project-Two-Tier-Flask-App](https://github.com/prashantgohel321/DevOps-Project-Two-Tier-Flask-App).
