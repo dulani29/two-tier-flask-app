@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cloud Provider Poll</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f1f5f9; color: #0f172a; line-height: 1.5; }
+    header { background: #0f172a; color: #fff; padding: 32px 16px 80px; text-align: center; }
+    header h1 { font-size: 1.7rem; }
+    header p { color: #94a3b8; margin-top: 6px; }
+    main { max-width: 900px; margin: -48px auto 32px; padding: 0 16px; display: grid; gap: 20px; }
+    .panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; box-shadow: 0 4px 16px rgba(15, 23, 42, .06); }
+    h2 { font-size: 1.05rem; margin-bottom: 16px; }
+    .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .option { position: relative; display: block; text-align: center; padding: 24px 16px; border: 2px solid #e2e8f0; border-radius: 10px; cursor: pointer; }
+    .option:hover { border-color: #94a3b8; }
+    .option:has(input:checked) { border-color: #2563eb; background: #eff6ff; }
+    .option input { position: absolute; top: 12px; right: 12px; accent-color: #2563eb; }
+    .logo { height: 56px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+    .logo img { max-height: 56px; max-width: 180px; }
+    .logo span { display: none; width: 56px; height: 56px; border-radius: 12px; background: #e2e8f0; font-weight: 700; font-size: 1.4rem; align-items: center; justify-content: center; }
+    .option strong { display: block; }
+    .option small { color: #64748b; }
+    button { display: block; margin: 20px auto 0; padding: 12px 48px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; font-size: 1rem; font-weight: 600; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    .result { margin-bottom: 16px; }
+    .meta { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: .92rem; }
+    .meta > span:last-child { color: #64748b; }
+    .badge { background: #dcfce7; color: #166534; border-radius: 99px; padding: 1px 8px; font-size: .75rem; margin-left: 6px; }
+    .track { display: block; height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    .fill { fill: #2563eb; }
+    footer { text-align: center; color: #64748b; font-size: .85rem; padding: 0 16px 24px; }
+    .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .fields label { font-size: .9rem; font-weight: 600; }
+    .fields input { display: block; width: 100%; margin-top: 6px; padding: 10px 12px; border: 2px solid #e2e8f0; border-radius: 8px; font: inherit; font-weight: 400; }
+    .fields input:focus { outline: none; border-color: #2563eb; }
+    .notice { padding: 10px 14px; border-radius: 8px; margin-bottom: 18px; }
+    .good { background: #dcfce7; color: #166534; }
+    .bad { background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+  {% set notes = {
+    'AWS': 'Amazon Web Services',
+    'Azure': 'Microsoft cloud platform',
+    'Google Cloud': 'Google cloud platform'
+  } %}
+  <header>
+    <h1>Cloud Provider Poll</h1>
+    <p>Which cloud platform do you prefer?</p>
+  </header>
+  <main>
+    <form class="panel" method="post" action="/vote">
+      {% if message %}<p class="notice {{ 'good' if status == 'ok' else 'bad' }}">{{ message }}</p>{% endif %}
+      <h2>Your details</h2>
+      <div class="fields">
+        <label>Name<input type="text" name="name" maxlength="100" autocomplete="name" required></label>
+        <label>Email<input type="email" name="email" maxlength="190" autocomplete="email" required></label>
+      </div>
+      <h2>Cast your vote</h2>
+      <div class="options">
+        {% for id, label, votes in options %}
+          {% set slug = label | lower | replace(' ', '-') %}
+          <label class="option">
+            <input type="radio" name="option" value="{{ id }}" required>
+            <div class="logo">
+              <img src="/static/logos/{{ slug }}.png" alt="{{ label }} logo"
+                   onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+              <span>{{ label[0] }}</span>
+            </div>
+            <strong>{{ label }}</strong>
+            <small>{{ notes.get(label, '') }}</small>
+          </label>
+        {% endfor %}
+      </div>
+      <button type="submit">Submit vote</button>
+    </form>
+
+    <section class="panel">
+      <h2>Live results &middot; <span id="total">{{ total }}</span> votes</h2>
+      {% set top = options | map(attribute=2) | max if options else 0 %}
+      {% for id, label, votes in options %}
+        {% set percent = (votes * 100 / total) | round | int if total else 0 %}
+        <div class="result" data-id="{{ id }}">
+          <div class="meta">
+            <span>{{ label }}<span class="badge"{% if not (total and votes == top) %} hidden{% endif %}>Leading</span></span>
+            <span class="count">{{ votes }} ({{ percent }}%)</span>
+          </div>
+          <svg class="track" width="100%" height="10"><rect class="fill" width="{{ percent }}%" height="10" /></svg>
+        </div>
+      {% endfor %}
+    </section>
+  </main>
+  <footer>Built with Flask, MySQL and Docker</footer>
+  <script>
+    async function refreshResults() {
+      try {
+        const response = await fetch('/results', { cache: 'no-store' });
+        if (!response.ok) return;
+        const { options } = await response.json();
+        const total = options.reduce((sum, o) => sum + o.votes, 0);
+        const top = Math.max(0, ...options.map(o => o.votes));
+        document.getElementById('total').textContent = total;
+        for (const o of options) {
+          const row = document.querySelector(`.result[data-id="${o.id}"]`);
+          if (!row) continue;
+          const percent = total ? Math.round(o.votes * 100 / total) : 0;
+          row.querySelector('.count').textContent = `${o.votes} (${percent}%)`;
+          row.querySelector('.fill').setAttribute('width', `${percent}%`);
+          row.querySelector('.badge').hidden = !(total && o.votes === top);
+        }
+      } catch (error) {
+        // Server unreachable: keep the last results and try again.
+      }
+    }
+    setInterval(refreshResults, 3000);
+  </script>
+</body>
+</html>
