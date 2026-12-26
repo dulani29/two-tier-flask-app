@@ -129,6 +129,3 @@ This rolls back code only, not database data.
 - Jenkins and the app share one server.
 - No database backups yet.
 
-## Acknowledgement
-Project idea based on
-[prashantgohel321/DevOps-Project-Two-Tier-Flask-App](https://github.com/prashantgohel321/DevOps-Project-Two-Tier-Flask-App).
